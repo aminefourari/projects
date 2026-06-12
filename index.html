@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Amine</title>
+<meta name="description" content="All the projects I've built, organized by category.">
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --text: #1a1a1a;
+    --muted: #777;
+    --line: #e3e3e6;
+    --accent: #ff4f00;
+    --c-live: #30c463;
+    --c-building: #f0a73e;
+    --c-paused: #9b9b9b;
+    --c-dead: #e05c5c;
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.65);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --chip-bg: rgba(255, 255, 255, 0.5);
+    --chip-border: rgba(255, 255, 255, 0.6);
+    --badge-live-bg: #e6f7ec; --badge-live-fg: #137a3d;
+    --badge-building-bg: #fff4e0; --badge-building-fg: #9a6200;
+    --badge-paused-bg: #ececee; --badge-paused-fg: #666;
+    --badge-dead-bg: #fdeaea; --badge-dead-fg: #b02a2a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0e10;
+      --text: #eaeaea;
+      --muted: #888;
+      --line: #26262a;
+      --glass-bg: rgba(28, 28, 32, 0.5);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+      --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --chip-border: rgba(255, 255, 255, 0.1);
+      --badge-live-bg: #11301d; --badge-live-fg: #5fd58a;
+      --badge-building-bg: #332a12; --badge-building-fg: #e7b75a;
+      --badge-paused-bg: #242426; --badge-paused-fg: #999;
+      --badge-dead-bg: #361a1a; --badge-dead-fg: #e07a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 64px 20px 96px;
+  }
+  header h1 {
+    font-size: 2rem;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  header p.tagline {
+    color: var(--muted);
+    margin: 0 0 48px;
+  }
+
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin: 0 0 8px;
+  }
+
+  /* ---- Frosted glass chart card ---- */
+  .glass-scene {
+    position: relative;
+    margin: 0 0 56px;
+    isolation: isolate;
+  }
+  .glass-scene .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    z-index: -1;
+    opacity: 0.55;
+  }
+  .blob.b1 { width: 240px; height: 240px; background: var(--c-live);     top: -40px;  left: -60px; }
+  .blob.b2 { width: 220px; height: 220px; background: var(--c-building); bottom: -50px; right: -40px; }
+  .blob.b3 { width: 160px; height: 160px; background: #5b8def;           top: 30%; left: 55%; }
+
+  .glass-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    padding: 32px 36px;
+    border-radius: 24px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inner);
+    overflow: hidden;
+  }
+  /* soft top sheen */
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 60% 0;
+    background: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  .donut-wrap { position: relative; flex: 0 0 auto; width: 160px; height: 160px; }
+  .donut-wrap svg { width: 100%; height: 100%; display: block; }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center .total {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .donut-center .sub {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .chart-legend { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; }
+  .chart-legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    margin: 6px 0;
+    border-radius: 12px;
+    background: var(--chip-bg);
+    border: 1px solid var(--chip-border);
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .chart-legend .dot {
+    width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto;
+    box-shadow: 0 0 8px 0 currentColor;
+  }
+  .chart-legend .count { margin-left: auto; color: var(--muted); font-weight: 400; }
+
+  @media (max-width: 520px) {
+    .glass-card { flex-direction: column; gap: 20px; padding: 28px 24px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-card {
+      transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 250ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .glass-card:hover { transform: translateY(-2px); }
+    }
+  }
+
+  /* ---- Project list ---- */
+  ul.projects { list-style: none; margin: 0; padding: 0; }
+  .project {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .project:last-child { border-bottom: none; }
+  .emoji { flex: 0 0 auto; font-size: 1.2rem; }
+  .name {
+    flex: 1 1 auto;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+  }
+  a.name:hover { color: var(--accent); }
+  .year {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.live     { background: var(--badge-live-bg);     color: var(--badge-live-fg); }
+  .badge.building { background: var(--badge-building-bg); color: var(--badge-building-fg); }
+  .badge.paused   { background: var(--badge-paused-bg);   color: var(--badge-paused-fg); }
+  .badge.dead     { background: var(--badge-dead-bg);     color: var(--badge-dead-fg); }
+
+  footer {
+    margin-top: 64px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  footer .x-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text);
+  }
+  footer .x-link:hover { color: var(--accent); }
+  footer .x-link svg { width: 16px; height: 16px; fill: currentColor; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🛠 Projects</h1>
+    <p class="tagline">Everything I've built — shipped, in progress, or abandoned.</p>
+  </header>
+
+  <div class="glass-scene">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <div class="glass-card" id="status-chart"></div>
+  </div>
+
+  <section>
+    <h2>📁 All projects</h2>
+    <ul class="projects">
+      <li class="project">
+        <span class="emoji">🚀</span>
+        <a class="name" href="https://deployhtml.com">Deployhtml</a>
+        <span class="year">Jun 2026</span>
+        <span class="badge live">live</span>
+      </li>
+      <li class="project">
+        <span class="emoji">🧹</span>
+        <a class="name" href="#">ProdSweep</a>
+        <span class="year">Dec 2025</span>
+        <span class="badge building">building</span>
+      </li>
+      <li class="project">
+        <span class="emoji">🏠</span>
+        <a class="name" href="#">Design Interior AI</a>
+        <span class="year">Sep 2025</span>
+        <span class="badge building">building</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    Made by Amine
+    <a class="x-link" href="https://x.com/aminethewiz" target="_blank" rel="noopener" aria-label="Amine on X">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z"/></svg>
+    </a>
+  </footer>
+
+</div>
+
+<script>
+  // Status donut chart, computed from the .badge elements on the page —
+  // editing a project's badge automatically updates the chart on reload.
+  (function () {
+    var STATUSES = ['live', 'building', 'paused', 'dead'];
+    var COLORS = {
+      live: 'var(--c-live)',
+      building: 'var(--c-building)',
+      paused: 'var(--c-paused)',
+      dead: 'var(--c-dead)'
+    };
+
+    var counts = {};
+    STATUSES.forEach(function (s) { counts[s] = 0; });
+    document.querySelectorAll('.project .badge').forEach(function (b) {
+      STATUSES.forEach(function (s) {
+        if (b.classList.contains(s)) counts[s]++;
+      });
+    });
+
+    var total = STATUSES.reduce(function (sum, s) { return sum + counts[s]; }, 0);
+    if (!total) return;
+
+    // Donut geometry: stroked circle segments with rounded gaps.
+    var SIZE = 160, R = 62, CX = SIZE / 2, CY = SIZE / 2, STROKE = 18;
+    var C = 2 * Math.PI * R;
+    var GAP = total > 1 ? 5 : 0; // px gap between segments
+    var offset = 0;
+    var segments = '';
+
+    STATUSES.forEach(function (s) {
+      if (!counts[s]) return;
+      var len = (counts[s] / total) * C;
+      segments +=
+        '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none"' +
+        ' stroke="' + COLORS[s] + '" stroke-width="' + STROKE + '"' +
+        ' stroke-linecap="round"' +
+        ' stroke-dasharray="' + Math.max(len - GAP, 1).toFixed(2) + ' ' + C.toFixed(2) + '"' +
+        ' stroke-dashoffset="' + (-offset).toFixed(2) + '"' +
+        ' transform="rotate(-90 ' + CX + ' ' + CY + ')"/>';
+      offset += len;
+    });
+
+    var legend = STATUSES.filter(function (s) { return counts[s]; }).map(function (s) {
+      var pct = Math.round((counts[s] / total) * 100);
+      return '<li><span class="dot" style="background:' + COLORS[s] + '; color:' + COLORS[s] + '"></span>' +
+        s + '<span class="count">' + counts[s] + ' · ' + pct + '%</span></li>';
+    }).join('');
+
+    document.getElementById('status-chart').innerHTML =
+      '<div class="donut-wrap">' +
+        '<svg viewBox="0 0 ' + SIZE + ' ' + SIZE + '" role="img" aria-label="Project status chart">' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="var(--line)" stroke-opacity="0.5" stroke-width="' + STROKE + '"/>' +
+          segments +
+        '</svg>' +
+        '<div class="donut-center"><span class="total">' + total + '</span><span class="sub">projects</span></div>' +
+      '</div>' +
+      '<ul class="chart-legend">' + legend + '</ul>';
+  })();
+</script>
+</body>
+</html>
